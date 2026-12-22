@@ -1,0 +1,118 @@
+<UserControl x:Class="RightPort.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,20">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="History &amp; Weekly Report" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="Searchable local timeline stored exclusively on your PC. Zero cloud uploads."
+                               FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Export Weekly Report (.md)" Click="ExportReport_Click" Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource DangerButton}" Content="Clear History" Command="{Binding ClearHistoryCommand}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Weekly Report Summary -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="WEEKLY USB REPORT (LAST 7 DAYS)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10"/>
+                    <UniformGrid Columns="4" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding WeeklyReport.TotalConnections, FallbackValue=0}" FontSize="24" FontWeight="Bold"/>
+                            <TextBlock Text="Connections" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding WeeklyReport.UniqueDevices, FallbackValue=0}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource SecondaryAccentBrush}"/>
+                            <TextBlock Text="Unique devices" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding WeeklyReport.ConnectionDowngrades, FallbackValue=0}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}"/>
+                            <TextBlock Text="Downgrades" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding WeeklyReport.FrequentDisconnectDevices, FallbackValue=0}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource CriticalBrush}"/>
+                            <TextBlock Text="Unstable devices" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap">
+                        <Run Text="Fastest tested setup: " FontWeight="SemiBold"/>
+                        <Run Text="{Binding WeeklyReport.FastestTestedSummary, TargetNullValue='Run a benchmark to populate', Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- Stability Analysis -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Connection Stability Analysis" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding StabilityReports}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ElevatedCard}" Margin="0,0,0,6" Padding="12,8">
+                                    <DockPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DeviceName}" FontSize="13" FontWeight="SemiBold"/>
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}">
+                                                <Run Text="{Binding ConnectsLast7Days, Mode=OneWay}"/><Run Text=" connects · "/>
+                                                <Run Text="{Binding UnexpectedDisconnectsLast7Days, Mode=OneWay}"/><Run Text=" unexpected disconnects · "/>
+                                                <Run Text="{Binding DowngradesLast7Days, Mode=OneWay}"/><Run Text=" downgrades"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource BadgeBorder}"
+                                                Background="{Binding Severity, Converter={StaticResource SevToDimBrush}}" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{Binding Severity, Converter={StaticResource SevToBrush}}"/>
+                                        </Border>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Searchable Event Timeline -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="Connection Timeline" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox DockPanel.Dock="Right" Width="260" Text="{Binding HistorySearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Search device name, port label, event type, or summary" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding HistoryEvents}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ElevatedCard}" Margin="0,0,0,6" Padding="12,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140"/>
+                                            <ColumnDefinition Width="115"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="110"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Timestamp, StringFormat={}{0:yyyy-MM-dd HH:mm}}" FontSize="11.5"
+                                                   Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Style="{StaticResource BadgeBorder}" HorizontalAlignment="Left"
+                                                Background="{Binding Severity, Converter={StaticResource SevToDimBrush}}">
+                                            <TextBlock Text="{Binding EventType}" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{Binding Severity, Converter={StaticResource SevToBrush}}"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="2" Margin="8,0">
+                                            <TextBlock Text="{Binding DeviceName}" FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{Binding NegotiatedSpeed, Converter={StaticResource SpeedToShort}}"
+                                                   FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

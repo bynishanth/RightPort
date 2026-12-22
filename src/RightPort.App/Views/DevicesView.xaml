@@ -1,0 +1,287 @@
+<UserControl x:Class="RightPort.App.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left column: Connected Device List + Topology Explorer Tabs -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="14">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <TextBlock Text="Devices" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Content="Internal" FontSize="11.5"
+                              IsChecked="{Binding ShowInternalDevices}" HorizontalAlignment="Right"/>
+                </DockPanel>
+
+                <TabControl Background="Transparent" BorderThickness="0">
+                    <TabItem Header="Connected" Foreground="{DynamicResource PrimaryTextBrush}">
+                        <ListBox ItemsSource="{Binding ExternalDevices}" SelectedItem="{Binding SelectedDevice}"
+                                 Background="Transparent" BorderThickness="0" Margin="0,8,0,0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,6"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="bd" CornerRadius="9" Padding="10"
+                                                        Background="{DynamicResource ElevatedBrush}"
+                                                        BorderBrush="Transparent" BorderThickness="1.2">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter TargetName="bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Category, Converter={StaticResource CatToGlyph}}"
+                                                   FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                                   Foreground="{Binding LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToBrush}}"
+                                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding EffectiveName}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Category, Converter={StaticResource CatToLabel}}" FontSize="11"
+                                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding NegotiatedSpeed, Converter={StaticResource SpeedToShort}}"
+                                                   FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0"
+                                                   Foreground="{Binding LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToBrush}}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+
+                    <TabItem Header="Topology" Foreground="{DynamicResource PrimaryTextBrush}">
+                        <TreeView ItemsSource="{Binding TopologyRoots}" Background="Transparent" BorderThickness="0" Margin="0,8,0,0">
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                    <StackPanel Margin="0,3" ToolTip="{Binding PlainEnglishSummary}">
+                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="10.5"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    </StackPanel>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Right column: Device Passport + Bottleneck Diagnostics -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,4,16">
+            <StackPanel Visibility="{Binding SelectedDevice, Converter={StaticResource NullToVis}}">
+                <!-- Device Passport Header -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="DEVICE PASSPORT" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock Text="{Binding SelectedDevice.EffectiveName}" FontSize="22" FontWeight="Bold" Margin="0,2,0,2"/>
+                                <TextBlock FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}">
+                                    <Run Text="{Binding SelectedDevice.Manufacturer, Mode=OneWay}"/>
+                                    <Run Text=" · VID:PID "/>
+                                    <Run Text="{Binding SelectedDevice.VidPid, Mode=OneWay}"/>
+                                    <Run Text=" · Spec USB "/>
+                                    <Run Text="{Binding SelectedDevice.UsbSpecVersion, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Safe Eject" Margin="0,0,8,0"
+                                        Visibility="{Binding SelectedDevice.SafeRemovalRequired, Converter={StaticResource BoolToVis}}"
+                                        Command="{Binding SafeEjectDeviceCommand}" CommandParameter="{Binding SelectedDevice}"/>
+                                <Button Style="{StaticResource DangerButton}" Content="Forget"
+                                        Command="{Binding ForgetDeviceCommand}" CommandParameter="{Binding SelectedDevice}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Rename row -->
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <TextBox Width="260" Text="{Binding CustomDeviceNameDraft, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Assign a friendly label for this device"/>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Rename Device" Margin="8,0,0,0"
+                                    Command="{Binding SaveCustomDeviceNameCommand}"/>
+                        </StackPanel>
+
+                        <!-- Strictly separated speed & capability facts -->
+                        <UniformGrid Columns="4" Margin="0,16,0,0">
+                            <Border Style="{StaticResource ElevatedCard}" Margin="0,0,8,0" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="NEGOTIATED SPEED" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                                    <TextBlock Text="{Binding SelectedDevice.NegotiatedSpeed, Converter={StaticResource SpeedToShort}}"
+                                               FontSize="15" FontWeight="Bold" Margin="0,4,0,0"
+                                               Foreground="{Binding SelectedDevice.LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToBrush}}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource ElevatedCard}" Margin="4,0,4,0" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="DEVICE CAPABILITY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                                    <TextBlock Text="{Binding SelectedDevice.DeviceMaxCapability, Converter={StaticResource SpeedToShort}}"
+                                               FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource ElevatedCard}" Margin="4,0,4,0" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="PORT CAPABILITY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                                    <TextBlock Text="{Binding SelectedDevice.PortMaxCapability, Converter={StaticResource SpeedToShort}}"
+                                               FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource ElevatedCard}" Margin="8,0,0,0" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="STORAGE PROTOCOL" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                                    <TextBlock Text="{Binding SelectedDevice.StorageProtocolLabel}"
+                                               FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0"
+                                               Foreground="{DynamicResource SecondaryAccentBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Technical Details -->
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.25*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="0.75*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2">
+                                    <Run Text="Path: " FontWeight="SemiBold"/><Run Text="{Binding SelectedDevice.ConnectionPathLabel, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2">
+                                    <Run Text="Location: " FontWeight="SemiBold"/><Run Text="{Binding SelectedDevice.LocationInfo, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2" TextTrimming="CharacterEllipsis">
+                                    <Run Text="Controller: " FontWeight="SemiBold"/><Run Text="{Binding SelectedDevice.ControllerName, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2">
+                                    <Run Text="Type-C Connector: " FontWeight="SemiBold"/><Run Text="{Binding SelectedDevice.IsTypeCConnector, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2">
+                                    <Run Text="Unique Serial Backed: " FontWeight="SemiBold"/><Run Text="{Binding SelectedDevice.HasUniqueSerial, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2">
+                                    <Run Text="Companion Ports Merged: " FontWeight="SemiBold"/><Run Text="{Binding SelectedDevice.CompanionPorts.Count, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Mounted Volumes -->
+                        <ItemsControl ItemsSource="{Binding SelectedDevice.Volumes}" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource ElevatedCard}" Margin="0,4,0,0" Padding="12">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock FontSize="13" FontWeight="SemiBold">
+                                                    <Run Text="{Binding DriveLetter, Mode=OneWay}"/>
+                                                    <Run Text="  "/>
+                                                    <Run Text="{Binding VolumeLabel, Mode=OneWay}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                </TextBlock>
+                                                <TextBlock DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Right">
+                                                    <Run Text="{Binding FileSystem, Mode=OneWay}"/>
+                                                    <Run Text=" · Free "/>
+                                                    <Run Text="{Binding FreeBytes, Converter={StaticResource BytesToStr}, Mode=OneWay}"/>
+                                                    <Run Text=" / "/>
+                                                    <Run Text="{Binding TotalBytes, Converter={StaticResource BytesToStr}, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding UsedFraction, Mode=OneWay}" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Fastest Port Memory -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Fastest Port Memory" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SelectedDeviceMemory.RecommendationText}" FontSize="12.5"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                        <ItemsControl ItemsSource="{Binding SelectedDeviceMemory.Rankings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource ElevatedCard}" Margin="0,0,0,6" Padding="10,8">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding PortLabel}" FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SummaryNote}" FontSize="12"
+                                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Explainable Bottleneck Diagnostics -->
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Diagnostic Analysis" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SelectedDevice.LatestDiagnosis.ShortSummary}" FontSize="12.5"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                        <ItemsControl ItemsSource="{Binding SelectedDevice.LatestDiagnosis.Findings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource ElevatedCard}" Margin="0,0,0,10"
+                                            BorderBrush="{Binding Severity, Converter={StaticResource SevToBrush}}" BorderThickness="1">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
+                                                           Foreground="{Binding Severity, Converter={StaticResource SevToBrush}}"/>
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource BadgeBorder}"
+                                                        Background="{Binding Severity, Converter={StaticResource SevToDimBrush}}"
+                                                        HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Confidence}" FontSize="10.5" FontWeight="SemiBold"
+                                                               Foreground="{Binding Severity, Converter={StaticResource SevToBrush}}"/>
+                                                </Border>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Detected}" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,4"/>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                                                <Run Text="Evidence: " FontWeight="SemiBold"/><Run Text="{Binding Evidence, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                                                <Run Text="Why: " FontWeight="SemiBold"/><Run Text="{Binding PossibleExplanation, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap">
+                                                <Run Text="Next action: " FontWeight="SemiBold"/><Run Text="{Binding RecommendedAction, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

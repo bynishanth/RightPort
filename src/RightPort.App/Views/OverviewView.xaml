@@ -1,0 +1,220 @@
+<UserControl x:Class="RightPort.App.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:RightPort.App.Converters">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,20">
+        <StackPanel>
+            <!-- Hero Status Banner: Immediately answers "Am I getting the best connection?" -->
+            <Border CornerRadius="14" Padding="24" Margin="0,0,0,18"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{Binding OverallSeverity, Converter={StaticResource SevToBrush}}"
+                    BorderThickness="1.2">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="52" Height="52" CornerRadius="14"
+                            Background="{Binding OverallSeverity, Converter={StaticResource SevToDimBrush}}"
+                            Margin="0,0,18,0" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE88E;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                   Foreground="{Binding OverallSeverity, Converter={StaticResource SevToBrush}}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="CONNECTION STATUS" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{Binding OverallSeverity, Converter={StaticResource SevToBrush}}"/>
+                        <TextBlock Text="{Binding StatusHeadline}" FontSize="22" FontWeight="SemiBold"
+                                   Margin="0,4,0,4" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding StatusSubtitle}" FontSize="13"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Style="{StaticResource SecondaryButton}" Content="Show Port Map"
+                                Command="{Binding NavigateCommand}" CommandParameter="PortMap" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Refresh"
+                                Command="{Binding RefreshNowCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Compact Telemetry KPI Strip -->
+            <UniformGrid Columns="4" Margin="0,0,0,18">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="ACTIVE DEVICES" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding ConnectedCount}" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"/>
+                        <TextBlock Text="External peripherals &amp; drives" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Margin="5,0,5,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="STORAGE DRIVES" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding StorageDevices.Count}" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="Monitored for speed drops" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Margin="5,0,5,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="LIMITATIONS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding IssueCount}" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource WarningBrush}"/>
+                        <TextBlock Text="Actionable bottlenecks" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Margin="10,0,0,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="HOST CONTROLLERS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding TopologyRoots.Count}" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource SecondaryAccentBrush}"/>
+                        <TextBlock Text="{Binding MachineName}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Connected Devices Section -->
+            <DockPanel Margin="2,0,0,10">
+                <TextBlock Text="Connected USB Devices" FontSize="16" FontWeight="SemiBold"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="10,5" FontSize="12"
+                        Content="View All &amp; Topology" Command="{Binding NavigateCommand}" CommandParameter="Devices"
+                        HorizontalAlignment="Right"/>
+            </DockPanel>
+
+            <!-- Empty State (shown when no external devices connected) -->
+            <Border Style="{StaticResource CardBorder}" Padding="32" Margin="0,0,0,16"
+                    x:Name="EmptyDevicesCard">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE88E;" FontFamily="Segoe MDL2 Assets" FontSize="36" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Connect any USB device to begin" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,4" HorizontalAlignment="Center"/>
+                    <TextBlock Text="RightPort runs quietly in your tray and alerts you automatically if a fast drive connects at USB 2.0 speed."
+                               FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" TextAlignment="Center" MaxWidth="420" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding ExternalDevices}" Margin="0,0,0,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10" Padding="16" Cursor="Hand"
+                                MouseLeftButtonUp="DeviceCard_Click" Tag="{Binding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Width="42" Height="42" CornerRadius="10"
+                                        Background="{Binding LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToDimBrush}}"
+                                        Margin="0,0,14,0">
+                                    <TextBlock Text="{Binding Category, Converter={StaticResource CatToGlyph}}"
+                                               FontFamily="Segoe MDL2 Assets" FontSize="18"
+                                               Foreground="{Binding LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToBrush}}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding EffectiveName}" FontSize="14.5" FontWeight="SemiBold"/>
+                                        <Border Style="{StaticResource BadgeBorder}" Margin="8,0,0,0"
+                                                Background="{DynamicResource ElevatedBrush}"
+                                                Visibility="{Binding PrimaryDriveLetter, Converter={StaticResource NullToVis}}">
+                                            <TextBlock Text="{Binding PrimaryDriveLetter}" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource SecondaryAccentBrush}"/>
+                                        </Border>
+                                        <Border Style="{StaticResource BadgeBorder}" Margin="6,0,0,0"
+                                                Background="{DynamicResource AccentDimBrush}"
+                                                Visibility="{Binding IsTypeCConnector, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="USB-C" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <TextBlock Text="{Binding Category, Converter={StaticResource CatToLabel}}" FontSize="12"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        <TextBlock Text=" · " FontSize="12" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        <TextBlock Text="{Binding ConnectionPathLabel}" FontSize="12"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        <TextBlock Text=" · " FontSize="12" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        <TextBlock Text="{Binding Manufacturer}" FontSize="12"
+                                                   Foreground="{DynamicResource MutedTextBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="14,0,12,0">
+                                    <Border Style="{StaticResource BadgeBorder}"
+                                            Background="{Binding LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToDimBrush}}"
+                                            HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding NegotiatedSpeed, Converter={StaticResource SpeedToShort}}"
+                                                   FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{Binding LatestDiagnosis.OverallSeverity, Converter={StaticResource SevToBrush}}"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding LatestDiagnosis.Headline}" FontSize="11"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="11.5"
+                                        Content="Eject" ToolTip="Safely eject device"
+                                        Visibility="{Binding SafeRemovalRequired, Converter={StaticResource BoolToVis}}"
+                                        Command="{Binding DataContext.SafeEjectDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Quick Actions & Weekly Report Card -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Map My Ports" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="Assign physical laptop or desktop positions so RightPort points to your fastest slot."
+                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Open Port Map"
+                                Command="{Binding NavigateCommand}" CommandParameter="PortMap" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Safe Speed Test" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="Read-only by default with cache-aware unbuffered I/O to verify real throughput."
+                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Run Benchmark"
+                                Command="{Binding NavigateCommand}" CommandParameter="SpeedTest" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Style="{StaticResource CardBorder}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="7-Day Summary" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,4,0,12">
+                            <Run Text="{Binding WeeklyReport.TotalConnections, FallbackValue=0, Mode=OneWay}"/>
+                            <Run Text=" connections · "/>
+                            <Run Text="{Binding WeeklyReport.ConnectionDowngrades, FallbackValue=0, Mode=OneWay}"/>
+                            <Run Text=" downgrades · "/>
+                            <Run Text="{Binding WeeklyReport.UniqueDevices, FallbackValue=0, Mode=OneWay}"/>
+                            <Run Text=" devices tracked offline."/>
+                        </TextBlock>
+                        <Button Style="{StaticResource SecondaryButton}" Content="View History &amp; Report"
+                                Command="{Binding NavigateCommand}" CommandParameter="History" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

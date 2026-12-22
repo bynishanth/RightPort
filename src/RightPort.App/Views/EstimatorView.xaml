@@ -1,0 +1,95 @@
+<UserControl x:Class="RightPort.App.Views.EstimatorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,20">
+        <StackPanel>
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="Smart Transfer Time Estimator" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Text="Estimates use your measured benchmark speeds whenever available — never theoretical USB bandwidth alone."
+                           FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="180"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Target USB Storage Device" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding StorageDevices}" SelectedItem="{Binding EstimatorTargetDevice}" DisplayMemberPath="EffectiveName"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Transfer Size (GB)" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding EstimatorSizeGb, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="File Count" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding EstimatorFileCount, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Text="Source Read Cap (MB/s, opt.)" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding EstimatorSourceReadCapMBps, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource SecondaryButton}" Content="Pick Folder (Metadata Only)…" Click="PickFolder_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Calculate" Command="{Binding RecalculateEstimateCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Time Saved Highlight -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.2">
+                <StackPanel>
+                    <TextBlock Text="TIME SAVED &amp; ESTIMATE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="{Binding EstimateResult.Headline}" FontSize="20" FontWeight="Bold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding EstimateResult.SmallFileNote}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Scenario Comparison Rows -->
+            <ItemsControl ItemsSource="{Binding EstimateResult.Options}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10" Padding="16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="180"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Label}" FontSize="14.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding BasisLabel}" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding EffectiveMBps, StringFormat={}{0:F1} MB/s}" FontSize="14" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Effective throughput" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding EstimatedTime, StringFormat={}{0:hh\\:mm\\:ss}}" FontSize="20" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                                    <TextBlock FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Right">
+                                        <Run Text="Range "/>
+                                        <Run Text="{Binding RangeLow, StringFormat={}{0:hh\\:mm\\:ss}, Mode=OneWay}"/>
+                                        <Run Text=" – "/>
+                                        <Run Text="{Binding RangeHigh, StringFormat={}{0:hh\\:mm\\:ss}, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

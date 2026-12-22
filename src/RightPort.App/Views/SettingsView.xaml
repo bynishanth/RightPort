@@ -1,0 +1,78 @@
+<UserControl x:Class="RightPort.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,20">
+        <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="Settings &amp; Privacy" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Text="100% offline. No accounts, no telemetry, no cloud storage, no unnecessary administrator privileges."
+                           FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <!-- Notifications -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Smart USB Notifications" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotificationsEnabled}" Content="Show PulseBar notifications when devices connect" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding OnlyMeaningfulWarnings}" Content="Prioritize meaningful warnings (suppress ordinary USB 2.0 mice/keyboards)" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsSilentMode}" Content="Silent mode (suppress all popups temporarily)" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsGamingMode}" Content="Gaming mode (zero interruptions while playing)" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsMonitoringPaused}" Content="Pause real-time USB monitoring" Margin="0,0,0,12"/>
+                    <DockPanel>
+                        <TextBlock Text="Notification duration (seconds)" FontSize="13" VerticalAlignment="Center"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Slider Width="180" Minimum="3" Maximum="20" Value="{Binding NotificationDurationSeconds}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding NotificationDurationSeconds, StringFormat={}{0}s}" Width="34" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance & Widget -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Appearance &amp; Live Activity Widget" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsDarkTheme}" Content="Dark theme (recommended)" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ReducedMotion}" Content="Reduced motion (disable pulsing rings and transitions)" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWidget}" Content="Show compact Live USB Activity Widget near taskbar" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WidgetAlwaysOnTop}" Content="Keep widget always on top" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WidgetAutoHideInactive}" Content="Auto-hide widget when no disk transfer is active" Margin="0,0,0,12"/>
+                    <DockPanel>
+                        <TextBlock Text="Widget opacity" FontSize="13" VerticalAlignment="Center"/>
+                        <Slider DockPanel.Dock="Right" Width="180" Minimum="0.4" Maximum="1.0" Value="{Binding WidgetOpacity}" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- System Tray & Shortcut -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="System Tray &amp; Startup" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MinimizeToTrayOnClose}" Content="Closing the main window minimizes RightPort to the system tray" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LaunchAtStartup}" Click="StartupToggle_Click" Content="Launch RightPort quietly at Windows sign-in (per-user, no admin)" Margin="0,0,0,12"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GlobalHotkeyEnabled}" Content="Enable global quick-open shortcut" Margin="0,0,0,8"/>
+                    <DockPanel>
+                        <TextBox Width="180" Text="{Binding GlobalHotkeyGesture, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Apply Shortcut" Click="ApplyHotkey_Click" Margin="8,0,0,0" HorizontalAlignment="Left"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding HotkeyStatusMessage}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Privacy & Local Data Controls -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Privacy &amp; Local Data" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConnectionLoggingEnabled}" Content="Log connection history locally in SQLite" Margin="0,0,0,12"/>
+                    <TextBlock Text="Serial numbers are salted-hashed locally and never saved in plaintext or exported in PNG cards. Everything lives in %LOCALAPPDATA%\RightPort."
+                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource SecondaryButton}" Content="Export My Data (JSON)" Click="ExportData_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Clear History" Command="{Binding ClearHistoryCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource DangerButton}" Content="Delete All App Data" Click="DeleteAll_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

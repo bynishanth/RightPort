@@ -1,0 +1,36 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.trx
+*.coverage
+
+# Build & Release Artifacts (keep scripts/installer/docs)
+artifacts/
+dist/
+publish/
+*.zip
+*.exe
+!assets/*.exe
+
+# Local Runtime / Sensitive Data
+*.db
+*.db-wal
+*.db-shm
+salt.bin
+settings.json
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

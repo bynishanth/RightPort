@@ -1,0 +1,111 @@
+<UserControl x:Class="RightPort.App.Views.ConnectionLabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,20">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Connection Lab" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="Compare cables, hubs, adapters, and ports with repeatable tests. Passive cables cannot be auto-ID'd — label yours below."
+                               FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding StorageDevices}"
+                          SelectedItem="{Binding LabSelectedDevice}" DisplayMemberPath="EffectiveName"
+                          HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <!-- Guided Workflow Strip -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="GUIDED COMPARISON WORKFLOW" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                    <UniformGrid Columns="4">
+                        <Border Style="{StaticResource ElevatedCard}" Margin="0,0,8,0" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="1. Label Setup" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="e.g. Original Seagate cable · Direct" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ElevatedCard}" Margin="4,0,4,0" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="2. Benchmark" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Run safe read-only test in Speed Test" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ElevatedCard}" Margin="4,0,4,0" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="3. Swap Safely" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Safe Eject, change cable/hub/port" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ElevatedCard}" Margin="8,0,0,0" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="4. Compare" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="See real delta &amp; variance check" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <Button Style="{StaticResource PrimaryButton}" Content="Go to Speed Test to Add Setup"
+                            HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Command="{Binding NavigateCommand}" CommandParameter="SpeedTest"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Verdict Banner -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14"
+                    BorderBrush="{DynamicResource SecondaryAccentBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="COMPARISON VERDICT" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryAccentBrush}"/>
+                    <TextBlock Text="{Binding LabComparison.Verdict}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Setup Comparison Table -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Tested Configurations" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                    <ItemsControl ItemsSource="{Binding LabComparison.Setups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ElevatedCard}" Margin="0,0,0,8" Padding="14">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="95"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding SetupLabel}" FontSize="14" FontWeight="SemiBold"/>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0">
+                                                <Run Text="{Binding PortLabel, Mode=OneWay}"/>
+                                                <Run Text=" · "/>
+                                                <Run Text="{Binding ConnectionPath, Mode=OneWay}"/>
+                                                <Run Text=" · "/>
+                                                <Run Text="{Binding RunCount, Mode=OneWay}"/>
+                                                <Run Text=" run(s)"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding NegotiatedSpeed, Converter={StaticResource SpeedToShort}}"
+                                                   FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryAccentBrush}"/>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding AvgReadMBps, StringFormat={}{0:F1} MB/s}" FontSize="13.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentBrush}"/>
+                                            <TextBlock Text="Avg read" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ConsistencyPercent, StringFormat={}{0:F0}%}" FontSize="13.5" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Consistency" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="4" Text="{Binding DeltaPercentFromBest, StringFormat={}{0:+0.0;-0.0;Best}}"
+                                                   FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

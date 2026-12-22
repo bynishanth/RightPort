@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="rpBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141E2B"/>
+      <stop offset="100%" stop-color="#0B0F14"/>
+    </linearGradient>
+    <linearGradient id="rpAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#20D6A0"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="rpRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A3A4E"/>
+      <stop offset="100%" stop-color="#16202C"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded squircle app tile -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#rpBg)" stroke="url(#rpRim)" stroke-width="4"/>
+  <!-- Outer USB connector prongs (top) -->
+  <rect x="86" y="42" width="84" height="36" rx="6" fill="none" stroke="#94A3B8" stroke-width="10"/>
+  <rect x="106" y="54" width="12" height="14" rx="2" fill="#38BDF8"/>
+  <rect x="138" y="54" width="12" height="14" rx="2" fill="#20D6A0"/>
+  <!-- Connector body -->
+  <rect x="64" y="76" width="128" height="122" rx="28" fill="#121922" stroke="url(#rpAccent)" stroke-width="10"/>
+  <!-- Integrated directional speed arrow + verified checkmark -->
+  <path d="M92 142 L117 166 L166 112" fill="none" stroke="url(#rpAccent)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Arrowhead tip on top-right of check indicating upward speed -->
+  <path d="M141 112 L168 110 L166 137" fill="none" stroke="#20D6A0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle cable stem -->
+  <rect x="114" y="198" width="28" height="24" rx="8" fill="#2A3A4E"/>
+</svg>

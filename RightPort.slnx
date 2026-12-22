@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RightPort.App/RightPort.App.csproj" />
+    <Project Path="src/RightPort.Core/RightPort.Core.csproj" />
+    <Project Path="src/RightPort.Windows/RightPort.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RightPort.Tests/RightPort.Tests.csproj" />
+  </Folder>
+</Solution>
